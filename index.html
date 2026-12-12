@@ -145,6 +145,12 @@ nav.menu a:hover{background:var(--bg-alt);color:var(--mint)}
 .lcard dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem .9rem;margin:.4rem 0 0;font-size:.93rem}
 .lcard dt{color:var(--muted)}
 .lcard dd{margin:0}
+.lcard .status-badge{position:absolute;top:12px;right:12px;background:var(--mint-soft);color:var(--mint);border:1px solid var(--mint);font-size:.78rem;font-weight:700;padding:.15rem .55rem;border-radius:4px;letter-spacing:.02em}
+.lcard .ph-box{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.lcard .tags{display:flex;gap:6px;flex-wrap:wrap;margin:.2rem 0 .4rem}
+.lcard .tag{font-size:.75rem;padding:.15rem .5rem;background:var(--bg-alt);border:1px solid var(--line);border-radius:4px;color:var(--muted);font-weight:600}
+.lcard .btn-inquire{margin-top:.8rem;padding:.7rem;border-radius:6px;background:var(--mint);color:#fff;text-align:center;text-decoration:none;font-weight:700;font-size:.9rem;display:block;transition:background .2s}
+.lcard .btn-inquire:hover{filter:brightness(1.08)}
 .notice{margin-top:18px;font-size:.88rem;color:var(--muted)}
 
 /* 투자 분석 */
@@ -349,7 +355,11 @@ section[id]{scroll-margin-top:90px}
       <button type="button" aria-pressed="false" data-f="재개발">재개발 투자</button>
     </div>
     <div class="listings" id="listingGrid"></div>
-    <p class="notice">※ 위 카드는 화면 구성용 <b>예시</b>이며 실제 매물이 아닙니다. 실제 매물 등록 시 중개사무소 명칭·소재지·등록번호·대표자 성명·연락처 등 공인중개사법상 표시·광고 의무사항을 함께 표기합니다.</p>
+    <div class="listing-notice" style="margin-top:24px;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:.83rem;color:var(--muted);line-height:1.6">
+      <div style="font-weight:700;color:var(--fg);margin-bottom:4px">[중개대상물 및 개업공인중개사 표시의무 (공인중개사법 제18조의2)]</div>
+      <div>상호: 정보공인중개사사무소 · 대표: 김나영 · 개설등록번호: 92416160 · 소재지: 서울시 양천구 화곡로4길 36 · 대표전화: 02-2690-4000</div>
+      <div style="margin-top:4px;font-size:.8rem">※ 본 매물은 중개 의뢰를 직접 확인한 실제 매물이며, 거래 완료 시 즉시 노출이 종료됩니다. 세부 호수 및 소유자 인적사항은 개인정보 보호 및 사생활 보호를 위해 유선 또는 방문 상담 시 확인해 드립니다.</div>
+    </div>
   </div>
 </section>
 
@@ -489,17 +499,86 @@ section[id]{scroll-margin-top:90px}
 <script>
 (function(){
   var items=[
-    {deal:"매매",type:"빌라·연립",price:"매매 0억 0,000만",loc:"신월5동",area:"전용 00㎡",floor:"0층 / 0층",room:"방 0 · 욕실 0",year:"0000년"},
-    {deal:"재개발",type:"재개발 투자 매물",price:"매매 0억 0,000만",loc:"신월5동 구역 내",area:"대지 00㎡",floor:"-",room:"-",year:"0000년"},
-    {deal:"전세",type:"아파트",price:"전세 0억 0,000만",loc:"신월동",area:"전용 00㎡",floor:"0층 / 00층",room:"방 0 · 욕실 0",year:"0000년"},
-    {deal:"월세",type:"상가",price:"보증금 0,000 / 월 000",loc:"신월동",area:"전용 00㎡",floor:"1층",room:"-",year:"0000년"},
-    {deal:"매매",type:"단독·다가구",price:"매매 0억 0,000만",loc:"신월5동",area:"대지 00㎡",floor:"지상 0층",room:"방 0 · 욕실 0",year:"0000년"},
-    {deal:"전세",type:"빌라·연립",price:"전세 0억 0,000만",loc:"신월동",area:"전용 00㎡",floor:"0층 / 0층",room:"방 0 · 욕실 0",year:"0000년"}
+    {
+      deal: "매매",
+      name: "라온그린빌",
+      type: "다세대(빌라) · 매매",
+      price: "4억",
+      loc: "신월동 78-7 (2층)",
+      area: "전용 42㎡ (12.7평)",
+      floor: "2층 / 총 6층",
+      room: "방 3 · 욕실 1",
+      dir: "동향 (거실 기준)",
+      year: "2021년",
+      fee: "월 10만원",
+      features: "신축급 · 동향 채광",
+      tags: ["2021년 준공", "방 3 · 욕실 1", "동향"]
+    },
+    {
+      deal: "매매",
+      name: "대근아트빌 103동",
+      type: "다세대(빌라) · 매매",
+      price: "4억",
+      loc: "신월동 79-17 103동 (5층)",
+      area: "전용 31.27㎡ (9.5평)",
+      floor: "5층",
+      room: "방 3 · 욕실 2",
+      dir: "-",
+      year: "-",
+      fee: "월 5만원",
+      features: "엘리베이터 · 주차 가능",
+      tags: ["엘리베이터", "주차 가능", "방 3 · 욕실 2"]
+    }
   ];
   var grid=document.getElementById('listingGrid');
+  window.selectListing = function(name){
+    var ctype = document.getElementById('ctype');
+    if(ctype) ctype.value = '매물 문의';
+    var cmsg = document.getElementById('cmsg');
+    if(cmsg) cmsg.value = '[' + name + '] 매물 상담 신청합니다.\n방문 상담 또는 유선 상담 희망합니다.';
+    var consult = document.getElementById('consult');
+    if(consult) consult.scrollIntoView({behavior:'smooth'});
+  };
   function render(f){
-    grid.innerHTML=items.filter(function(i){return f==='전체'||i.deal===f}).map(function(i){
-      return '<article class="lcard"><div class="ph"><span class="deal">'+(i.deal==='재개발'?'재개발':i.deal)+'</span>매물 사진 (예시)</div><div class="body"><span class="type">'+i.type+' · 예시</span><span class="price">'+i.price+'</span><dl><dt>위치</dt><dd>'+i.loc+'</dd><dt>면적</dt><dd>'+i.area+'</dd><dt>층수</dt><dd>'+i.floor+'</dd><dt>구조</dt><dd>'+i.room+'</dd><dt>준공</dt><dd>'+i.year+'</dd></dl></div></article>';
+    var filtered = items.filter(function(i){return f==='전체'||i.deal===f});
+    if(filtered.length === 0){
+      grid.innerHTML = '<div class="empty-listings" style="grid-column:1/-1;padding:48px 20px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:10px;">' +
+        '<p style="font-weight:700;font-size:1.05rem;color:var(--navy);margin-bottom:6px;">현재 온라인 등록 대기 중인 ' + f + ' 매물입니다</p>' +
+        '<p style="font-size:0.92rem;color:var(--muted);margin-bottom:16px;">신월동 일대 ' + f + ' 매물을 다수 보유하고 있으니, 전화나 방문 상담을 남겨주시면 조건에 딱 맞는 매물을 즉시 찾아드립니다.</p>' +
+        '<a href="#consult" class="btn btn-mint" style="display:inline-flex;padding:0 1.2rem;min-height:42px;font-size:0.9rem;">' + f + ' 매물 상담 문의하기</a>' +
+      '</div>';
+      return;
+    }
+    grid.innerHTML = filtered.map(function(i){
+      var tagsHtml = i.tags.map(function(t){return '<span class="tag">'+t+'</span>'}).join('');
+      var dlRows = '<dt>매물명</dt><dd><b>'+i.name+'</b></dd>' +
+        '<dt>위치</dt><dd>'+i.loc+'</dd>' +
+        '<dt>면적</dt><dd>'+i.area+'</dd>' +
+        '<dt>층수</dt><dd>'+i.floor+'</dd>' +
+        '<dt>구조</dt><dd>'+i.room+'</dd>';
+      if(i.dir && i.dir !== '-') dlRows += '<dt>방향</dt><dd>'+i.dir+'</dd>';
+      if(i.year && i.year !== '-') dlRows += '<dt>준공</dt><dd>'+i.year+'</dd>';
+      if(i.features) dlRows += '<dt>특징</dt><dd>'+i.features+'</dd>';
+      dlRows += '<dt>관리비</dt><dd>'+i.fee+'</dd>';
+
+      return '<article class="lcard">' +
+        '<div class="ph">' +
+          '<span class="deal">'+i.deal+'</span>' +
+          '<span class="status-badge">확인매물</span>' +
+          '<div class="ph-box">' +
+            '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--mint);margin-bottom:4px"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>' +
+            '<div style="font-weight:700;color:var(--fg);font-size:.95rem">'+i.name+'</div>' +
+            '<div style="font-size:.78rem;color:var(--muted)">현장 확인 실매물</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="body">' +
+          '<span class="type">'+i.type+'</span>' +
+          '<span class="price">'+i.price+'</span>' +
+          '<div class="tags">'+tagsHtml+'</div>' +
+          '<dl>'+dlRows+'</dl>' +
+          '<a class="btn-inquire" href="#consult" onclick="selectListing(\''+i.name+'\')">이 매물 상담 신청 →</a>' +
+        '</div>' +
+      '</article>';
     }).join('');
   }
   render('전체');
